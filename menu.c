@@ -1,26 +1,12 @@
-/*
- * menu.c - Menu principal Pac-Man (SDL2 + SDL2_image + SDL2_ttf)
- *
- * Compilation (macOS, Homebrew) :
- *   brew install sdl2 sdl2_image sdl2_ttf
- *   gcc menu.c -o menu $(pkg-config --cflags --libs sdl2 SDL2_image SDL2_ttf)
- *
- * Fichiers attendus dans le dossier d'exécution : logo.png
- * (optionnel : font.ttf pour utiliser ta propre police)
- *
- * Intégration dans ton jeu : compile avec -DMENU_NO_MAIN et appelle
- * menu_principal() depuis ton propre main().
- */
-
 #include <SDL.h>
 #include <SDL_image.h>
 #include <SDL_ttf.h>
 #include <stdio.h>
 
-#define WIN_W   900
-#define WIN_H   740
-#define BTN_W   320
-#define BTN_H   60
+#define WIN_W   1640
+#define WIN_H   940
+#define BTN_W   520
+#define BTN_H   90
 #define BTN_GAP 20
 
 typedef enum { ACTION_JOUER, ACTION_REGLES, ACTION_QUITTER } Action;
@@ -153,7 +139,7 @@ Action menu_principal(SDL_Renderer *r, SDL_Texture *logo, Fonts *f)
 {
     int lw, lh;
     SDL_QueryTexture(logo, NULL, NULL, &lw, &lh);
-    int dw = 760;
+    int dw = 960;
     int dh = dw * lh / lw;
     SDL_Rect logo_rect = { (WIN_W - dw) / 2, 20, dw, dh };
 
@@ -276,7 +262,7 @@ int main(int argc, char *argv[])
 
     Action a = menu_principal(ren, logo, &fonts);
     if (a == ACTION_JOUER) {
-        printf("-> Lancer le jeu ici (ex: lancer_jeu(win, ren);)\n");
+        printf("-> Lancer le jeu ici ;)\n");//(ex: lancer_jeu(win, ren)
     }
 
     TTF_CloseFont(fonts.titre);
