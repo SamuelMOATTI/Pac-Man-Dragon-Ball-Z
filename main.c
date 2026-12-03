@@ -49,16 +49,20 @@ static bool jouer(SDL_Renderer* renderer)
         // Gestion du clavier
         const Uint8* keys = SDL_GetKeyboardState(NULL);
 
-        if (keys[SDL_SCANCODE_UP])
+// Haut : fleche du haut ou Z
+        if (keys[SDL_SCANCODE_UP] || keys[SDL_SCANCODE_W])
             player.y -= SPEED;
 
-        if (keys[SDL_SCANCODE_DOWN])
+// Bas : fleche du bas ou S
+        if (keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_S])
             player.y += SPEED;
 
-        if (keys[SDL_SCANCODE_LEFT])
+// Gauche : fleche gauche ou Q
+        if (keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_A])
             player.x -= SPEED;
 
-        if (keys[SDL_SCANCODE_RIGHT])
+// Droite : fleche droite ou D
+        if (keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_D])
             player.x += SPEED;
 
         // Limites de la fenetre
