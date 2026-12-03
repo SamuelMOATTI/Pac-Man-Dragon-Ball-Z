@@ -1,3 +1,9 @@
+/*
+ * menu.c - Menu principal Pac-Man (SDL2 + SDL2_image + SDL2_ttf)
+ * Utilisation : voir menu.h et main.c
+ */
+
+#include "menu.h"
 #include <SDL.h>
 #include <SDL_image.h>
 #include <SDL_ttf.h>
@@ -8,8 +14,6 @@
 #define BTN_W   520
 #define BTN_H   90
 #define BTN_GAP 20
-
-typedef enum { ACTION_JOUER, ACTION_REGLES, ACTION_QUITTER } Action;
 
 typedef struct {
     SDL_Rect    rect;
@@ -135,11 +139,11 @@ static int ecran_regles(SDL_Renderer *r, Fonts *f)
 
 /* ---------- Menu principal ---------- */
 
-Action menu_principal(SDL_Renderer *r, SDL_Texture *logo, Fonts *f)
+static Action menu_principal(SDL_Renderer *r, SDL_Texture *logo, Fonts *f)
 {
     int lw, lh;
     SDL_QueryTexture(logo, NULL, NULL, &lw, &lh);
-    int dw = 960;
+    int dw = 760;
     int dh = dw * lh / lw;
     SDL_Rect logo_rect = { (WIN_W - dw) / 2, 20, dw, dh };
 
@@ -218,62 +222,41 @@ Action menu_principal(SDL_Renderer *r, SDL_Texture *logo, Fonts *f)
     }
 }
 
-/* ---------- main (test autonome) ---------- */
+/* ---------- Point d'entrée du menu ---------- */
 
-#ifndef MENU_NO_MAIN
-int main(int argc, char *argv[])
+Action menu_lancer(SDL_Renderer *ren)
 {
-    (void)argc; (void)argv;
-
-    if (SDL_Init(SDL_INIT_VIDEO) != 0) {
-        fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
-        return 1;
-    }
-    if (!(IMG_Init(IMG_INIT_PNG) & IMG_INIT_PNG)) {
-        fprintf(stderr, "IMG_Init: %s\n", IMG_GetError());
-        SDL_Quit();
-        return 1;
-    }
-    if (TTF_Init() != 0) {
-        fprintf(stderr, "TTF_Init: %s\n", TTF_GetError());
-        IMG_Quit();
-        SDL_Quit();
-        return 1;
-    }
+    /* Le menu est dessiné en 900x740, quelle que soit la taille de la fenêtre */
+    int old_w, old_h;
+    SDL_RenderGetLogicalSize(ren, &old_w, &old_h);
+    SDL_RenderSetLogicalSize(ren, WIN_W, WIN_H);
 
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1"); /* logo lissé */
 
-    SDL_Window *win = SDL_CreateWindow("Pac-Man", SDL_WINDOWPOS_CENTERED,
-                                       SDL_WINDOWPOS_CENTERED, WIN_W, WIN_H, 0);
-    SDL_Renderer *ren = SDL_CreateRenderer(win, -1,
-                          SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
-    if (!win || !ren) {
-        fprintf(stderr, "Fenêtre/renderer: %s\n", SDL_GetError());
-        return 1;
+    char chemin_logo[1024] = "logo.png";
+    char *base = SDL_GetBasePath();
+    if (base) {
+        snprintf(chemin_logo, sizeof(chemin_logo), "%slogo.png", base);
+        SDL_free(base);
     }
 
-    SDL_Texture *logo = IMG_LoadTexture(ren, "logo.png");
+    SDL_Texture *logo = IMG_LoadTexture(ren, chemin_logo);
     Fonts fonts = { charger_police(52), charger_police(32), charger_police(24) };
-    if (!logo || !fonts.titre || !fonts.bouton || !fonts.texte) {
-        fprintf(stderr, "Chargement logo/police impossible: %s %s\n",
-                IMG_GetError(), TTF_GetError());
-        return 1;
+
+    Action resultat = ACTION_QUITTER;
+    if (!logo) {
+        fprintf(stderr, "Logo introuvable (%s) : %s\n", chemin_logo, IMG_GetError());
+    } else if (!fonts.titre || !fonts.bouton || !fonts.texte) {
+        fprintf(stderr, "Aucune police trouvée. Mets un fichier font.ttf à côté du programme.\n");
+    } else {
+        resultat = menu_principal(ren, logo, &fonts);
     }
 
-    Action a = menu_principal(ren, logo, &fonts);
-    if (a == ACTION_JOUER) {
-        printf("-> Lancer le jeu ici ;)\n");//(ex: lancer_jeu(win, ren)
-    }
+    if (fonts.titre)  TTF_CloseFont(fonts.titre);
+    if (fonts.bouton) TTF_CloseFont(fonts.bouton);
+    if (fonts.texte)  TTF_CloseFont(fonts.texte);
+    if (logo) SDL_DestroyTexture(logo);
 
-    TTF_CloseFont(fonts.titre);
-    TTF_CloseFont(fonts.bouton);
-    TTF_CloseFont(fonts.texte);
-    SDL_DestroyTexture(logo);
-    SDL_DestroyRenderer(ren);
-    SDL_DestroyWindow(win);
-    TTF_Quit();
-    IMG_Quit();
-    SDL_Quit();
-    return 0;
+    SDL_RenderSetLogicalSize(ren, old_w, old_h); /* restaure l'état d'avant */
+    return resultat;
 }
-#endif
