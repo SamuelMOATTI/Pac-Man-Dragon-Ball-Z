@@ -17,7 +17,6 @@
 #define MENU_H 940
 
 #define SPEED 5
-#define TAILLE_JOUEUR 39
 
 
 /* ---------- Gestion de la fenêtre ---------- */
@@ -34,7 +33,15 @@ static void changer_taille(SDL_Window* window, int w, int h)
 }
 
 
-/* ---------- Collisions ---------- */
+/* ---------- Collisions et deplacement ---------- */
+
+/* Colonnes de goku.png */
+enum { BAS = 0, HAUT = 1, GAUCHE = 2, DROITE = 3 };
+
+static const int DX[4] = {0, 0, -1, 1};
+static const int DY[4] = {1, -1, 0, 0};
+
+static SDL_Texture* texGoku = NULL;
 
 /* Vrai si un des 4 coins du joueur est dans un mur */
 static bool touche_mur(const SDL_Rect* r)
@@ -48,20 +55,41 @@ static bool touche_mur(const SDL_Rect* r)
            estMur(gauche, bas)  || estMur(droite, bas);
 }
 
-/* Avance pixel par pixel et s'arrete contre le mur */
-static void deplacer(SDL_Rect* r, int dx, int dy)
+static bool libre(const SDL_Rect* r, int dir)
 {
+    SDL_Rect suivant = *r;
+    suivant.x += DX[dir];
+    suivant.y += DY[dir];
+    return !touche_mur(&suivant);
+}
+
+/*
+ * Avance pixel par pixel. On ne tourne que lorsqu'on est aligne
+ * sur une case (le demi-tour est toujours permis).
+ * Retourne true si Goku a bouge.
+ */
+static bool deplacer(SDL_Rect* r, int* dir, int voulue)
+{
+    bool bouge = false;
+
     for (int i = 0; i < SPEED; i++)
     {
-        SDL_Rect suivant = *r;
-        suivant.x += dx;
-        suivant.y += dy;
+        bool aligne = (r->x - DECAL_X) % TUILE == 0 &&
+                      (r->y - DECAL_Y) % TUILE == 0;
+        bool demiTour = DX[voulue] == -DX[*dir] && DY[voulue] == -DY[*dir];
 
-        if (touche_mur(&suivant))
-            return;
+        if (demiTour || (aligne && libre(r, voulue)))
+            *dir = voulue;
 
-        *r = suivant;
+        if (!libre(r, *dir))
+            break;
+
+        r->x += DX[*dir];
+        r->y += DY[*dir];
+        bouge = true;
     }
+
+    return bouge;
 }
 
 
@@ -75,13 +103,12 @@ static void deplacer(SDL_Rect* r, int dx, int dy)
 
 static bool jouer(SDL_Renderer* renderer)
 {
-    /* Depart : colonne 9, ligne 7 */
-    SDL_Rect player = {
-        DECAL_X + 9 * TUILE + (TUILE - TAILLE_JOUEUR) / 2,
-        DECAL_Y + 7 * TUILE + (TUILE - TAILLE_JOUEUR) / 2,
-        TAILLE_JOUEUR,
-        TAILLE_JOUEUR
-    };
+    /* Depart : colonne 9, ligne 7. Goku fait la taille d'une case */
+    SDL_Rect player = {DECAL_X + 9 * TUILE, DECAL_Y + 7 * TUILE, TUILE, TUILE};
+
+    int direction = BAS;
+    int voulue = BAS;
+    int compteur = 0;
 
     SDL_Event event;
 
@@ -89,39 +116,35 @@ static bool jouer(SDL_Renderer* renderer)
 
     while (true)
     {
-        /* Gestion des evenements */
-
         while (SDL_PollEvent(&event))
         {
             if (event.type == SDL_QUIT)
                 return false;
 
-            if (event.type == SDL_KEYDOWN)
-            {
-                if (event.key.keysym.sym == SDLK_ESCAPE)
-                    return true;
-            }
+            if (event.type == SDL_KEYDOWN &&
+                event.key.keysym.sym == SDLK_ESCAPE)
+                return true;
         }
 
-        /* Gestion du clavier */
-
         const Uint8* keys = SDL_GetKeyboardState(NULL);
+        bool appui = true;
 
-        // Haut : fleche du haut ou Z
         if (keys[SDL_SCANCODE_UP] || keys[SDL_SCANCODE_W])
-            deplacer(&player, 0, -1);
+            voulue = HAUT;
+        else if (keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_S])
+            voulue = BAS;
+        else if (keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_A])
+            voulue = GAUCHE;
+        else if (keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_D])
+            voulue = DROITE;
+        else
+            appui = false;
 
-        // Bas : fleche du bas ou S
-        if (keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_S])
-            deplacer(&player, 0, 1);
+        bool bouge = appui && deplacer(&player, &direction, voulue);
 
-        // Gauche : fleche gauche ou Q
-        if (keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_A])
-            deplacer(&player, -1, 0);
-
-        // Droite : fleche droite ou D
-        if (keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_D])
-            deplacer(&player, 1, 0);
+        /* Animation : la bouche change toutes les 8 images */
+        compteur = bouge ? compteur + 1 : 0;
+        int bouche = (compteur / 8) % 2;   /* 0 = fermee, 1 = ouverte */
 
         if (mangerDragonBall(&player))
         {
@@ -135,13 +158,8 @@ static bool jouer(SDL_Renderer* renderer)
 
         dessinerMap(renderer);
 
-        // Rectangle du joueur
-        SDL_SetRenderDrawColor(renderer, 0, 180, 255, 255);
-        SDL_RenderFillRect(renderer, &player);
-
-        // Contour blanc
-        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-        SDL_RenderDrawRect(renderer, &player);
+        SDL_Rect source = {direction * 128, bouche * 128, 128, 128};
+        SDL_RenderCopy(renderer, texGoku, &source, &player);
 
         SDL_RenderPresent(renderer);
     }
@@ -212,7 +230,12 @@ int main(int argc, char* argv[])
         return 1;
     }
 
+    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");   /* images lissees */
     chargerDragonBalls(renderer);
+
+    texGoku = IMG_LoadTexture(renderer, "goku.png");
+    if (texGoku == NULL)
+        printf("Erreur goku.png : %s\n", IMG_GetError());
 
     /* Boucle menu <-> jeu */
 
@@ -235,6 +258,7 @@ int main(int argc, char* argv[])
         }
     }
 
+    SDL_DestroyTexture(texGoku);
     libererDragonBalls();
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
