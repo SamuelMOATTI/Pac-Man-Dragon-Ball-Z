@@ -139,6 +139,25 @@ static int aUneBall(int x, int y)
     return 0;
 }
 
+/* ---------- Pac-gums classiques ---------- */
+
+/* 1 = la pastille de cette case a ete mangee */
+static int mangee[HAUTEUR][LARGEUR];
+
+void reinitialiserPastilles(void)
+{
+    SDL_memset(mangee, 0, sizeof(mangee));
+}
+
+void mangerPastille(const SDL_Rect *joueur)
+{
+    /* Case sous le centre du joueur */
+    int colonne = (joueur->x + joueur->w / 2 - DECAL_X) / TUILE;
+    int ligne   = (joueur->y + joueur->h / 2 - DECAL_Y) / TUILE;
+
+    mangee[ligne][colonne] = 1;
+}
+
 void dessinerMap(SDL_Renderer *rendu)
 {
     for (int y = 0; y < HAUTEUR; y++) {
@@ -149,7 +168,7 @@ void dessinerMap(SDL_Renderer *rendu)
             if (estMur(x, y)) {
                 SDL_SetRenderDrawColor(rendu, 33, 33, 222, 255);
                 SDL_RenderFillRect(rendu, &caseMap);
-            } else if (!estVide(x, y) && !aUneBall(x, y)) {
+            } else if (!estVide(x, y) && !aUneBall(x, y) && !mangee[y][x]) {
                 SDL_Rect pastille = { caseMap.x + TUILE / 2 - 2,
                                       caseMap.y + TUILE / 2 - 2, 4, 4 };
                 SDL_SetRenderDrawColor(rendu, 255, 200, 150, 255);

@@ -113,6 +113,7 @@ static bool jouer(SDL_Renderer* renderer)
     SDL_Event event;
 
     reinitialiserDragonBalls();
+    reinitialiserPastilles();
 
     while (true)
     {
@@ -145,6 +146,8 @@ static bool jouer(SDL_Renderer* renderer)
         /* Animation : la bouche change toutes les 8 images */
         compteur = bouge ? compteur + 1 : 0;
         int bouche = (compteur / 8) % 2;   /* 0 = fermee, 1 = ouverte */
+
+        mangerPastille(&player);
 
         if (mangerDragonBall(&player))
         {

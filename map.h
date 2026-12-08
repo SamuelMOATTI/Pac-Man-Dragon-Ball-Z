@@ -21,4 +21,8 @@ void libererDragonBalls(void);
 void reinitialiserDragonBalls(void);
 int mangerDragonBall(const SDL_Rect *joueur);
 
+/* Pac-gums classiques */
+void reinitialiserPastilles(void);
+void mangerPastille(const SDL_Rect *joueur);
+
 #endif
