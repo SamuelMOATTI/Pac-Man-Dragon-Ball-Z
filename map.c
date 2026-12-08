@@ -90,6 +90,55 @@ static int estVide(int x, int y)
     return 0;
 }
 
+/* ---------- Dragon Balls ---------- */
+
+/* Positions des 4 boules : les 4 coins (colonne, ligne) */
+static const int ballX[4] = { 1, 17,  1, 17 };
+static const int ballY[4] = { 1,  1, 17, 17 };
+static int ballPresente[4] = { 1, 1, 1, 1 };
+static SDL_Texture *texBalls = NULL;
+
+void chargerDragonBalls(SDL_Renderer *rendu)
+{
+    texBalls = IMG_LoadTexture(rendu, "dragonballs.png");
+    if (!texBalls)
+        SDL_Log("Erreur dragonballs.png : %s", IMG_GetError());
+}
+
+void libererDragonBalls(void)
+{
+    SDL_DestroyTexture(texBalls);
+}
+
+void reinitialiserDragonBalls(void)
+{
+    for (int i = 0; i < 4; i++)
+        ballPresente[i] = 1;
+}
+
+/* Renvoie 1 si le joueur vient de manger une boule */
+int mangerDragonBall(const SDL_Rect *joueur)
+{
+    int colonne = (joueur->x + joueur->w / 2 - DECAL_X) / TUILE;
+    int ligne   = (joueur->y + joueur->h / 2 - DECAL_Y) / TUILE;
+
+    for (int i = 0; i < 4; i++) {
+        if (ballPresente[i] && colonne == ballX[i] && ligne == ballY[i]) {
+            ballPresente[i] = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int aUneBall(int x, int y)
+{
+    for (int i = 0; i < 4; i++)
+        if (x == ballX[i] && y == ballY[i])
+            return 1;
+    return 0;
+}
+
 void dessinerMap(SDL_Renderer *rendu)
 {
     for (int y = 0; y < HAUTEUR; y++) {
@@ -100,12 +149,24 @@ void dessinerMap(SDL_Renderer *rendu)
             if (estMur(x, y)) {
                 SDL_SetRenderDrawColor(rendu, 33, 33, 222, 255);
                 SDL_RenderFillRect(rendu, &caseMap);
-            } else if (!estVide(x, y)) {
+            } else if (!estVide(x, y) && !aUneBall(x, y)) {
                 SDL_Rect pastille = { caseMap.x + TUILE / 2 - 2,
                                       caseMap.y + TUILE / 2 - 2, 4, 4 };
                 SDL_SetRenderDrawColor(rendu, 255, 200, 150, 255);
                 SDL_RenderFillRect(rendu, &pastille);
             }
         }
+    }
+
+    /* Les Dragon Balls (1 a 4 etoiles) */
+    for (int i = 0; i < 4; i++) {
+        if (!ballPresente[i])
+            continue;
+
+        SDL_Rect source = { i * 128, 0, 128, 128 };
+        SDL_Rect dest = { DECAL_X + ballX[i] * TUILE + 6,
+                          DECAL_Y + ballY[i] * TUILE + 6,
+                          TUILE - 12, TUILE - 12 };
+        SDL_RenderCopy(rendu, texBalls, &source, &dest);
     }
 }

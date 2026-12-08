@@ -85,6 +85,8 @@ static bool jouer(SDL_Renderer* renderer)
 
     SDL_Event event;
 
+    reinitialiserDragonBalls();
+
     while (true)
     {
         /* Gestion des evenements */
@@ -120,6 +122,11 @@ static bool jouer(SDL_Renderer* renderer)
         // Droite : fleche droite ou D
         if (keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_D])
             deplacer(&player, 1, 0);
+
+        if (mangerDragonBall(&player))
+        {
+            /* Plus tard : rendre les fantomes vulnerables ici */
+        }
 
         /* Affichage */
 
@@ -205,6 +212,8 @@ int main(int argc, char* argv[])
         return 1;
     }
 
+    chargerDragonBalls(renderer);
+
     /* Boucle menu <-> jeu */
 
     bool running = true;
@@ -226,6 +235,7 @@ int main(int argc, char* argv[])
         }
     }
 
+    libererDragonBalls();
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
 

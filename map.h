@@ -2,6 +2,7 @@
 #define MAP_H
 
 #include <SDL.h>
+#include <SDL_image.h>
 
 #define TUILE    49
 #define LARGEUR  19
@@ -13,5 +14,11 @@
 
 int estMur(int colonne, int ligne);
 void dessinerMap(SDL_Renderer *rendu);
+
+/* Super pac-gums (Dragon Balls) */
+void chargerDragonBalls(SDL_Renderer *rendu);
+void libererDragonBalls(void);
+void reinitialiserDragonBalls(void);
+int mangerDragonBall(const SDL_Rect *joueur);
 
 #endif
