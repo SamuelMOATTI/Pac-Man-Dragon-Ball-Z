@@ -1,8 +1,3 @@
-/*
- * menu.c - Menu principal Pac-Man (SDL2 + SDL2_image + SDL2_ttf)
- * Utilisation : voir menu.h et main.c
- */
-
 #include "menu.h"
 #include <SDL.h>
 #include <SDL_image.h>
@@ -106,7 +101,8 @@ static int ecran_regles(SDL_Renderer *r, Fonts *f)
         "Les super pac-gommes rendent les fantômes vulnérables.",
         "Évite les fantômes : un contact te fait perdre une vie.",
         "Plus tu manges de fantômes d'affilée, plus tu marques !",
-        "Échap : mettre le jeu en pause / retour au menu"
+        "Échap : mettre le jeu en pause / retour au menu",
+
     };
     int nb = (int)(sizeof(lignes) / sizeof(lignes[0]));
     SDL_Rect retour = { (WIN_W - BTN_W) / 2, WIN_H - 120, BTN_W, BTN_H };
