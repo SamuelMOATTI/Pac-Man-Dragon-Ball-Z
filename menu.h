@@ -1,17 +1,32 @@
+
 #ifndef MENU_H
 #define MENU_H
 
 #include <SDL.h>
 
-typedef enum {
+/* Actions possibles du menu */
+
+typedef enum
+{
     ACTION_JOUER,
-    ACTION_REGLES,   /* géré en interne par le menu, jamais renvoyé */
+    ACTION_REGLES,
     ACTION_QUITTER
+
 } Action;
 
-/* Affiche le menu et attend le choix du joueur.
- * Renvoie ACTION_JOUER ou ACTION_QUITTER (croix de la fenêtre / Échap).
- * SDL, SDL_image et SDL_ttf doivent déjà être initialisés. */
+
+/*
+ * Affiche le menu principal.
+ *
+ * Retourne :
+ * ACTION_JOUER    : lancer le jeu
+ * ACTION_QUITTER  : fermer le programme
+ *
+ * ACTION_REGLES est gere directement dans menu.c.
+ *
+ * SDL, SDL_image et SDL_ttf doivent deja etre initialises.
+ */
+
 Action menu_lancer(SDL_Renderer *ren);
 
 #endif
