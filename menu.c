@@ -223,7 +223,7 @@ static int ecran_regles(SDL_Renderer *r, Fonts *f)
 {
     const char *lignes[] =
     {
-        "Fleches ou ZQSD : deplacer Pac-Man",
+        "Fleches ou ZQSD : deplacer Son Goku",
         "Mange toutes les pac-gommes pour finir le niveau.",
         "Les super pac-gommes (Dragon Ball) rendent les vilains vulnerables.",
         "Evite les vilains : un contact te fait perdre une vie.",
