@@ -225,9 +225,11 @@ static int ecran_regles(SDL_Renderer *r, Fonts *f)
     {
         "Fleches ou ZQSD : deplacer Pac-Man",
         "Mange toutes les pac-gommes pour finir le niveau.",
-        "Les super pac-gommes rendent les fantomes vulnerables.",
-        "Evite les fantomes : un contact te fait perdre une vie.",
-        "Plus tu manges de fantomes d'affilee, plus tu marques !",
+        "Les super pac-gommes (Dragon Ball) rendent les vilains vulnerables.",
+        "Evite les vilains : un contact te fait perdre une vie.",
+        "Plus tu manges de vilains d'affilee, plus tu marques !",
+        "Les vilains sont plus rapides que toi, mais tu peux les semer dans les couloirs.",
+        "Les vilains sont Freezer, Cell, Majin buu et Zamatsu.",
         "Echap : retour au menu"
     };
 
