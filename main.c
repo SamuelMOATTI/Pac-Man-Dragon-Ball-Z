@@ -162,7 +162,13 @@ static bool jouer(SDL_Renderer* renderer)
         dessinerMap(renderer);
 
         SDL_Rect source = {direction * 128, bouche * 128, 128, 128};
-        SDL_RenderCopy(renderer, texGoku, &source, &player);
+        if (texGoku)
+            SDL_RenderCopy(renderer, texGoku, &source, &player);
+        else
+        {   /* image absente : carre de remplacement */
+            SDL_SetRenderDrawColor(renderer, 255, 220, 0, 255);
+            SDL_RenderFillRect(renderer, &player);
+        }
 
         SDL_RenderPresent(renderer);
     }
@@ -236,9 +242,7 @@ int main(int argc, char* argv[])
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");   /* images lissees */
     chargerDragonBalls(renderer);
 
-    texGoku = IMG_LoadTexture(renderer, "goku.png");
-    if (texGoku == NULL)
-        printf("Erreur goku.png : %s\n", IMG_GetError());
+    texGoku = chargerImage(renderer, "goku.png");
 
     /* Boucle menu <-> jeu */
 

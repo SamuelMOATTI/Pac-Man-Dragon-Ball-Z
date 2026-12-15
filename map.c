@@ -98,11 +98,32 @@ static const int ballY[4] = { 1,  1, 17, 17 };
 static int ballPresente[4] = { 1, 1, 1, 1 };
 static SDL_Texture *texBalls = NULL;
 
+SDL_Texture *chargerImage(SDL_Renderer *rendu, const char *nom)
+{
+    SDL_Texture *tex = NULL;
+
+    /* 1) a cote de l'executable, quel que soit le dossier de lancement */
+    char *base = SDL_GetBasePath();
+    if (base) {
+        char chemin[1024];
+        SDL_snprintf(chemin, sizeof(chemin), "%s%s", base, nom);
+        SDL_free(base);
+        tex = IMG_LoadTexture(rendu, chemin);
+    }
+
+    /* 2) sinon dans le dossier courant */
+    if (!tex)
+        tex = IMG_LoadTexture(rendu, nom);
+
+    if (!tex)
+        SDL_Log("Impossible de charger %s : %s", nom, IMG_GetError());
+
+    return tex;
+}
+
 void chargerDragonBalls(SDL_Renderer *rendu)
 {
-    texBalls = IMG_LoadTexture(rendu, "dragonballs.png");
-    if (!texBalls)
-        SDL_Log("Erreur dragonballs.png : %s", IMG_GetError());
+    texBalls = chargerImage(rendu, "dragonballs.png");
 }
 
 void libererDragonBalls(void)
@@ -186,6 +207,11 @@ void dessinerMap(SDL_Renderer *rendu)
         SDL_Rect dest = { DECAL_X + ballX[i] * TUILE + 6,
                           DECAL_Y + ballY[i] * TUILE + 6,
                           TUILE - 12, TUILE - 12 };
-        SDL_RenderCopy(rendu, texBalls, &source, &dest);
+        if (texBalls)
+            SDL_RenderCopy(rendu, texBalls, &source, &dest);
+        else {   /* image absente : rond de remplacement */
+            SDL_SetRenderDrawColor(rendu, 255, 160, 0, 255);
+            SDL_RenderFillRect(rendu, &dest);
+        }
     }
 }
