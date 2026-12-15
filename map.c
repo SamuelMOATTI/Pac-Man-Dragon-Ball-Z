@@ -100,20 +100,31 @@ static SDL_Texture *texBalls = NULL;
 
 SDL_Texture *chargerImage(SDL_Renderer *rendu, const char *nom)
 {
-    SDL_Texture *tex = NULL;
-
-    /* 1) a cote de l'executable, quel que soit le dossier de lancement */
+    /* On cherche a cote de l'executable, puis dans les dossiers parents
+       (cas d'un IDE qui met l'executable dans build/ ou cmake-build-debug/),
+       puis dans le dossier courant. */
+    const char *montees[] = { "", "../", "../../", "../../../" };
     char *base = SDL_GetBasePath();
-    if (base) {
-        char chemin[1024];
-        SDL_snprintf(chemin, sizeof(chemin), "%s%s", base, nom);
-        SDL_free(base);
-        tex = IMG_LoadTexture(rendu, chemin);
+    SDL_Texture *tex = NULL;
+    char chemin[1024];
+
+    for (int pass = 0; pass < 2 && !tex; pass++) {
+        if (pass == 0 && !base)
+            continue;
+
+        for (int i = 0; i < 4 && !tex; i++) {
+            SDL_snprintf(chemin, sizeof(chemin), "%s%s%s",
+                         pass == 0 ? base : "", montees[i], nom);
+
+            SDL_RWops *f = SDL_RWFromFile(chemin, "rb");   /* existe ? */
+            if (f) {
+                SDL_RWclose(f);
+                tex = IMG_LoadTexture(rendu, chemin);
+            }
+        }
     }
 
-    /* 2) sinon dans le dossier courant */
-    if (!tex)
-        tex = IMG_LoadTexture(rendu, nom);
+    SDL_free(base);
 
     if (!tex)
         SDL_Log("Impossible de charger %s : %s", nom, IMG_GetError());
