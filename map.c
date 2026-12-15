@@ -91,10 +91,12 @@ int estMurPourJoueur(int x, int y)
     return estMur(x, y) || estMaisonFantomes(x, y);
 }
 
-/* Cases sans mur et sans pastille (centre de la map) */
+/* Cases sans mur et sans pastille */
 static int estVide(int x, int y)
 {
-    if (x == 9 && (y == 7 || y == 8))
+    if (x == 9 && y == 8)                     /* entree de la maison */
+        return 1;
+    if (x == DEPART_COL && y == DEPART_LIGNE) /* depart de Goku */
         return 1;
     if (y == 9 && x >= 8 && x <= 10)
         return 1;

@@ -24,6 +24,25 @@
 
 static void changer_taille(SDL_Window* window, int w, int h)
 {
+    /* En plein ecran on ne touche pas a la fenetre */
+    if (SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN)
+        return;
+
+    /* Reduit la fenetre si elle depasse de l'ecran (petits portables) */
+    SDL_Rect zone;
+    if (SDL_GetDisplayUsableBounds(SDL_GetWindowDisplayIndex(window), &zone) == 0)
+    {
+        double kx = (zone.w - 40) / (double)w;
+        double ky = (zone.h - 80) / (double)h;
+        double k = kx < ky ? kx : ky;
+
+        if (k < 1.0)
+        {
+            w = (int)(w * k);
+            h = (int)(h * k);
+        }
+    }
+
     SDL_SetWindowSize(window, w, h);
 
     SDL_SetWindowPosition(
@@ -31,6 +50,23 @@ static void changer_taille(SDL_Window* window, int w, int h)
         SDL_WINDOWPOS_CENTERED,
         SDL_WINDOWPOS_CENTERED
     );
+}
+
+
+/* F11 (ou Alt+Entree) : plein ecran, dans le menu comme dans le jeu */
+static int touche_plein_ecran(void* donnee, SDL_Event* e)
+{
+    if (e->type == SDL_KEYDOWN && !e->key.repeat &&
+        (e->key.keysym.sym == SDLK_F11 ||
+         (e->key.keysym.sym == SDLK_RETURN && (e->key.keysym.mod & KMOD_ALT))))
+    {
+        SDL_Window* window = (SDL_Window*)donnee;
+        Uint32 flags = SDL_GetWindowFlags(window);
+
+        SDL_SetWindowFullscreen(window,
+            (flags & SDL_WINDOW_FULLSCREEN) ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP);
+    }
+    return 0;
 }
 
 
@@ -243,7 +279,7 @@ int main(int argc, char* argv[])
         SDL_WINDOWPOS_CENTERED,
         MENU_W,
         MENU_H,
-        SDL_WINDOW_SHOWN
+        SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE
     );
 
     if (window == NULL)
@@ -272,6 +308,11 @@ int main(int argc, char* argv[])
     }
 
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");   /* images lissees */
+
+    /* Le jeu est dessine en 1640x940 puis agrandi/reduit a la fenetre
+       (bandes noires si le format est different) */
+    SDL_RenderSetLogicalSize(renderer, WIDTH, HEIGHT);
+    SDL_AddEventWatch(touche_plein_ecran, window);
     chargerDragonBalls(renderer);
 
     texGoku = chargerImage(renderer, "goku.png");
@@ -297,6 +338,7 @@ int main(int argc, char* argv[])
         }
     }
 
+    SDL_DelEventWatch(touche_plein_ecran, window);
     SDL_DestroyTexture(texGoku);
     libererDragonBalls();
     SDL_DestroyRenderer(renderer);
