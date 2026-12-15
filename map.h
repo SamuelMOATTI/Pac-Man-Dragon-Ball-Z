@@ -15,6 +15,9 @@
 int estMur(int colonne, int ligne);
 void dessinerMap(SDL_Renderer *rendu);
 
+/* Charge une image situee a cote de l'executable (ou du dossier courant) */
+SDL_Texture *chargerImage(SDL_Renderer *rendu, const char *nom);
+
 /* Super pac-gums (Dragon Balls) */
 void chargerDragonBalls(SDL_Renderer *rendu);
 void libererDragonBalls(void);
