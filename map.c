@@ -80,6 +80,17 @@ int estMur(int x, int y)
     return 0;
 }
 
+int estMaisonFantomes(int x, int y)
+{
+    return x >= MAISON_X1 && x <= MAISON_X2 &&
+           y >= MAISON_Y1 && y <= MAISON_Y2;
+}
+
+int estMurPourJoueur(int x, int y)
+{
+    return estMur(x, y) || estMaisonFantomes(x, y);
+}
+
 /* Cases sans mur et sans pastille (centre de la map) */
 static int estVide(int x, int y)
 {

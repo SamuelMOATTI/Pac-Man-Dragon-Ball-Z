@@ -1,3 +1,5 @@
+#define SDL_MAIN_HANDLED
+
 #include <SDL.h>
 #include <SDL_image.h>
 #include <SDL_ttf.h>
@@ -15,6 +17,7 @@
 #define MENU_H 940
 
 #define SPEED 5
+#define PAS_MS (1000.0 / 60.0)   /* une mise a jour = 1/60 s */
 
 
 /* ---------- Gestion de la fenêtre ---------- */
@@ -24,9 +27,9 @@ static void changer_taille(SDL_Window* window, int w, int h)
     SDL_SetWindowSize(window, w, h);
 
     SDL_SetWindowPosition(
-            window,
-            SDL_WINDOWPOS_CENTERED,
-            SDL_WINDOWPOS_CENTERED
+        window,
+        SDL_WINDOWPOS_CENTERED,
+        SDL_WINDOWPOS_CENTERED
     );
 }
 
@@ -49,8 +52,8 @@ static bool touche_mur(const SDL_Rect* r)
     int haut   = (r->y - DECAL_Y) / TUILE;
     int bas    = (r->y + r->h - 1 - DECAL_Y) / TUILE;
 
-    return estMur(gauche, haut) || estMur(droite, haut) ||
-           estMur(gauche, bas)  || estMur(droite, bas);
+    return estMurPourJoueur(gauche, haut) || estMurPourJoueur(droite, haut) ||
+           estMurPourJoueur(gauche, bas)  || estMurPourJoueur(droite, bas);
 }
 
 static bool libre(const SDL_Rect* r, int dir)
@@ -101,12 +104,17 @@ static bool deplacer(SDL_Rect* r, int* dir, int voulue)
 
 static bool jouer(SDL_Renderer* renderer)
 {
-    /* Depart : colonne 9, ligne 7. Goku fait la taille d'une case */
-    SDL_Rect player = {DECAL_X + 9 * TUILE, DECAL_Y + 7 * TUILE, TUILE, TUILE};
+    /* Goku fait la taille d'une case */
+    SDL_Rect player = {DECAL_X + DEPART_COL * TUILE,
+                       DECAL_Y + DEPART_LIGNE * TUILE, TUILE, TUILE};
 
     int direction = BAS;
     int voulue = BAS;
     int compteur = 0;
+    bool enMarche = false;   /* devient vrai au premier appui */
+
+    double accumulateur = 0;
+    Uint32 dernier = SDL_GetTicks();
 
     SDL_Event event;
 
@@ -126,31 +134,57 @@ static bool jouer(SDL_Renderer* renderer)
         }
 
         const Uint8* keys = SDL_GetKeyboardState(NULL);
-        bool appui = true;
 
+        /* Une touche memorise la direction voulue : Goku tourne des qu'il
+           le peut, puis continue tout seul. */
         if (keys[SDL_SCANCODE_UP] || keys[SDL_SCANCODE_W])
-            voulue = HAUT;
-        else if (keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_S])
-            voulue = BAS;
-        else if (keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_A])
-            voulue = GAUCHE;
-        else if (keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_D])
-            voulue = DROITE;
-        else
-            appui = false;
-
-        bool bouge = appui && deplacer(&player, &direction, voulue);
-
-        /* Animation : la bouche change toutes les 8 images */
-        compteur = bouge ? compteur + 1 : 0;
-        int bouche = (compteur / 8) % 2;   /* 0 = fermee, 1 = ouverte */
-
-        mangerPastille(&player);
-
-        if (mangerDragonBall(&player))
         {
-            /* Plus tard : rendre les fantomes vulnerables ici */
+            voulue = HAUT;
+            enMarche = true;
         }
+        else if (keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_S])
+        {
+            voulue = BAS;
+            enMarche = true;
+        }
+        else if (keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_A])
+        {
+            voulue = GAUCHE;
+            enMarche = true;
+        }
+        else if (keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_D])
+        {
+            voulue = DROITE;
+            enMarche = true;
+        }
+
+        /* Mise a jour a vitesse FIXE (60 fois par seconde), quelle que
+           soit la frequence de l'ecran (60, 120, 144 Hz...). */
+        Uint32 maintenant = SDL_GetTicks();
+        accumulateur += maintenant - dernier;
+        dernier = maintenant;
+
+        if (accumulateur > 5 * PAS_MS)      /* evite de rattraper trop de retard */
+            accumulateur = 5 * PAS_MS;
+
+        while (accumulateur >= PAS_MS)
+        {
+            accumulateur -= PAS_MS;
+
+            bool bouge = enMarche && deplacer(&player, &direction, voulue);
+
+            /* Animation : la bouche change toutes les 8 mises a jour */
+            compteur = bouge ? compteur + 1 : 0;
+
+            mangerPastille(&player);
+
+            if (mangerDragonBall(&player))
+            {
+                /* Plus tard : rendre les fantomes vulnerables ici */
+            }
+        }
+
+        int bouche = (compteur / 8) % 2;   /* 0 = fermee, 1 = ouverte */
 
         /* Affichage */
 
@@ -204,12 +238,12 @@ int main(int argc, char* argv[])
     }
 
     SDL_Window* window = SDL_CreateWindow(
-            "Pac-Man Dragon Ball Z",
-            SDL_WINDOWPOS_CENTERED,
-            SDL_WINDOWPOS_CENTERED,
-            MENU_W,
-            MENU_H,
-            SDL_WINDOW_SHOWN
+        "Pac-Man Dragon Ball Z",
+        SDL_WINDOWPOS_CENTERED,
+        SDL_WINDOWPOS_CENTERED,
+        MENU_W,
+        MENU_H,
+        SDL_WINDOW_SHOWN
     );
 
     if (window == NULL)
@@ -222,9 +256,9 @@ int main(int argc, char* argv[])
     }
 
     SDL_Renderer* renderer = SDL_CreateRenderer(
-            window,
-            -1,
-            SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC
+        window,
+        -1,
+        SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC
     );
 
     if (renderer == NULL)
