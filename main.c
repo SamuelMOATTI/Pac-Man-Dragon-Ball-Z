@@ -14,7 +14,7 @@
 #define HEIGHT 940
 
 #define MENU_W 1640
-#define MENU_H 940
+#define MENU_HEIGHT 940
 
 #define SPEED 5
 
@@ -210,7 +210,7 @@ int main(int argc, char* argv[])
         SDL_WINDOWPOS_CENTERED,
         SDL_WINDOWPOS_CENTERED,
         MENU_W,
-        MENU_H,
+        MENU_HEIGHT,
         SDL_WINDOW_SHOWN
     );
 
@@ -250,7 +250,7 @@ int main(int argc, char* argv[])
 
     while (running)
     {
-        changer_taille(window, MENU_W, MENU_H);
+        changer_taille(window, MENU_W, MENU_HEIGHT);
 
         Action choix = menu_lancer(renderer);
 
