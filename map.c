@@ -111,43 +111,65 @@ static const int ballY[4] = { 1,  1, 17, 17 };
 static int ballPresente[4] = { 1, 1, 1, 1 };
 static SDL_Texture *texBalls = NULL;
 
-SDL_Texture *chargerImage(SDL_Renderer *rendu, const char *nom)
+/* Cherche assets/<nom> a cote de l'executable, puis dans les dossiers
+   parents (IDE qui met l'executable dans build/ ou cmake-build-debug/),
+   puis dans le dossier courant. Le nom sans dossier est essaye en dernier. */
+static int trouverChemin(const char *nom, char *chemin, size_t taille)
 {
-    /* Les images sont dans le dossier assets/. On le cherche a cote de
-       l'executable, puis dans les dossiers parents (IDE qui met l'executable
-       dans build/ ou cmake-build-debug/), puis dans le dossier courant.
-       Le nom sans dossier est aussi essaye en dernier recours. */
     const char *montees[]  = { "", "../", "../../", "../../../" };
     const char *dossiers[] = { "assets/", "" };
     char *base = SDL_GetBasePath();
-    SDL_Texture *tex = NULL;
-    char chemin[1024];
+    int trouve = 0;
 
-    for (int pass = 0; pass < 2 && !tex; pass++) {
+    for (int pass = 0; pass < 2 && !trouve; pass++) {
         if (pass == 0 && !base)
             continue;
 
-        for (int i = 0; i < 4 && !tex; i++) {
-            for (int d = 0; d < 2 && !tex; d++) {
-                SDL_snprintf(chemin, sizeof(chemin), "%s%s%s%s",
+        for (int i = 0; i < 4 && !trouve; i++) {
+            for (int d = 0; d < 2 && !trouve; d++) {
+                SDL_snprintf(chemin, taille, "%s%s%s%s",
                              pass == 0 ? base : "", montees[i],
                              dossiers[d], nom);
 
                 SDL_RWops *f = SDL_RWFromFile(chemin, "rb");   /* existe ? */
                 if (f) {
                     SDL_RWclose(f);
-                    tex = IMG_LoadTexture(rendu, chemin);
+                    trouve = 1;
                 }
             }
         }
     }
 
     SDL_free(base);
+    return trouve;
+}
+
+SDL_Texture *chargerImage(SDL_Renderer *rendu, const char *nom)
+{
+    char chemin[1024];
+    SDL_Texture *tex = NULL;
+
+    if (trouverChemin(nom, chemin, sizeof(chemin)))
+        tex = IMG_LoadTexture(rendu, chemin);
 
     if (!tex)
         SDL_Log("Impossible de charger %s : %s", nom, IMG_GetError());
 
     return tex;
+}
+
+SDL_Surface *chargerSurface(const char *nom)
+{
+    char chemin[1024];
+    SDL_Surface *surf = NULL;
+
+    if (trouverChemin(nom, chemin, sizeof(chemin)))
+        surf = IMG_Load(chemin);
+
+    if (!surf)
+        SDL_Log("Impossible de charger %s : %s", nom, IMG_GetError());
+
+    return surf;
 }
 
 void chargerDragonBalls(SDL_Renderer *rendu)
@@ -199,19 +221,13 @@ void reinitialiserPastilles(void)
     SDL_memset(mangee, 0, sizeof(mangee));
 }
 
-/* Renvoie 1 si le joueur vient de manger une pastille */
-int mangerPastille(const SDL_Rect *joueur)
+void mangerPastille(const SDL_Rect *joueur)
 {
     /* Case sous le centre du joueur */
     int colonne = (joueur->x + joueur->w / 2 - DECAL_X) / TUILE;
     int ligne   = (joueur->y + joueur->h / 2 - DECAL_Y) / TUILE;
 
-    if (estMur(colonne, ligne) || estVide(colonne, ligne) ||
-        aUneBall(colonne, ligne) || mangee[ligne][colonne])
-        return 0;
-
     mangee[ligne][colonne] = 1;
-    return 1;
 }
 
 void dessinerMap(SDL_Renderer *rendu)

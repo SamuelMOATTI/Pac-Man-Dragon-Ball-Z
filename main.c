@@ -80,35 +80,6 @@ static const int DY[4] = {1, -1, 0, 0};
 
 static SDL_Texture* texGoku = NULL;
 
-/* ---------- Score ---------- */
-
-static TTF_Font* fontScore = NULL;
-
-static void dessiner_score(SDL_Renderer* renderer, int score)
-{
-    if (!fontScore)
-        return;
-
-    char texte[32];
-    snprintf(texte, sizeof(texte), "SCORE : %d", score);
-
-    SDL_Color couleur = {255, 200, 0, 255};
-    SDL_Surface* s = TTF_RenderUTF8_Blended(fontScore, texte, couleur);
-    if (!s)
-        return;
-
-    SDL_Texture* t = SDL_CreateTextureFromSurface(renderer, s);
-    if (t)
-    {
-        /* Centre dans la marge du haut, au-dessus de la map */
-        SDL_Rect dst = {DECAL_X, (DECAL_Y - s->h) / 2, s->w, s->h};
-        SDL_RenderCopy(renderer, t, NULL, &dst);
-        SDL_DestroyTexture(t);
-    }
-
-    SDL_FreeSurface(s);
-}
-
 /* Vrai si un des 4 coins du joueur est dans un mur */
 static bool touche_mur(const SDL_Rect* r)
 {
@@ -175,7 +146,6 @@ static bool jouer(SDL_Renderer* renderer)
 
     int direction = BAS;
     int voulue = BAS;
-    int score = 0;
     int compteur = 0;
     bool enMarche = false;   /* devient vrai au premier appui */
 
@@ -242,8 +212,7 @@ static bool jouer(SDL_Renderer* renderer)
             /* Animation : la bouche change toutes les 8 mises a jour */
             compteur = bouge ? compteur + 1 : 0;
 
-            if (mangerPastille(&player))
-                score++;
+            mangerPastille(&player);
 
             if (mangerDragonBall(&player))
             {
@@ -268,7 +237,7 @@ static bool jouer(SDL_Renderer* renderer)
             SDL_SetRenderDrawColor(renderer, 255, 220, 0, 255);
             SDL_RenderFillRect(renderer, &player);
         }
-        dessiner_score(renderer, score);
+
         SDL_RenderPresent(renderer);
     }
 }
@@ -303,17 +272,6 @@ int main(int argc, char* argv[])
         SDL_Quit();
         return 1;
     }
-    char* base = SDL_GetBasePath();
-    if (base)
-    {
-        char chemin[1024];
-        snprintf(chemin, sizeof(chemin), "%sassets/font_jeu.ttf", base);
-        SDL_free(base);
-
-        fontScore = TTF_OpenFont(chemin, 36);
-        if (!fontScore)
-            printf("Erreur police score : %s\n", TTF_GetError());
-    }
 
     SDL_Window* window = SDL_CreateWindow(
         "Pac-Man Dragon Ball Z",
@@ -327,12 +285,19 @@ int main(int argc, char* argv[])
     if (window == NULL)
     {
         printf("Erreur fenetre : %s\n", SDL_GetError());
-        if (fontScore)
-            TTF_CloseFont(fontScore);
         TTF_Quit();
         IMG_Quit();
         SDL_Quit();
         return 1;
+    }
+
+    /* Icone de la fenetre / barre des taches */
+
+    SDL_Surface* icone = chargerSurface("icone.png");
+    if (icone != NULL)
+    {
+        SDL_SetWindowIcon(window, icone);
+        SDL_FreeSurface(icone);
     }
 
     SDL_Renderer* renderer = SDL_CreateRenderer(

@@ -34,6 +34,7 @@ void dessinerMap(SDL_Renderer *rendu);
 
 /* Charge une image situee a cote de l'executable (ou du dossier courant) */
 SDL_Texture *chargerImage(SDL_Renderer *rendu, const char *nom);
+SDL_Surface *chargerSurface(const char *nom);
 
 /* Super pac-gums (Dragon Balls) */
 void chargerDragonBalls(SDL_Renderer *rendu);
@@ -43,6 +44,6 @@ int mangerDragonBall(const SDL_Rect *joueur);
 
 /* Pac-gums classiques */
 void reinitialiserPastilles(void);
-int mangerPastille(const SDL_Rect *joueur);
+void mangerPastille(const SDL_Rect *joueur);
 
 #endif
