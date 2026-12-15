@@ -18,6 +18,7 @@ pkg_check_modules(SDL2_TTF REQUIRED IMPORTED_TARGET SDL2_ttf)
 add_executable(PacManDragonBallZ
         main.c
         menu.c
+        map.c
 )
 
 # Link libraries
