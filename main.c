@@ -268,7 +268,7 @@ static bool jouer(SDL_Renderer* renderer)
             SDL_SetRenderDrawColor(renderer, 255, 220, 0, 255);
             SDL_RenderFillRect(renderer, &player);
         }
-
+        dessiner_score(renderer, score);
         SDL_RenderPresent(renderer);
     }
 }
@@ -303,6 +303,17 @@ int main(int argc, char* argv[])
         SDL_Quit();
         return 1;
     }
+    char* base = SDL_GetBasePath();
+    if (base)
+    {
+        char chemin[1024];
+        snprintf(chemin, sizeof(chemin), "%sassets/font_jeu.ttf", base);
+        SDL_free(base);
+
+        fontScore = TTF_OpenFont(chemin, 36);
+        if (!fontScore)
+            printf("Erreur police score : %s\n", TTF_GetError());
+    }
 
     SDL_Window* window = SDL_CreateWindow(
         "Pac-Man Dragon Ball Z",
@@ -316,6 +327,8 @@ int main(int argc, char* argv[])
     if (window == NULL)
     {
         printf("Erreur fenetre : %s\n", SDL_GetError());
+        if (fontScore)
+            TTF_CloseFont(fontScore);
         TTF_Quit();
         IMG_Quit();
         SDL_Quit();
