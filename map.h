@@ -43,6 +43,6 @@ int mangerDragonBall(const SDL_Rect *joueur);
 
 /* Pac-gums classiques */
 void reinitialiserPastilles(void);
-void mangerPastille(const SDL_Rect *joueur);
+int mangerPastille(const SDL_Rect *joueur);
 
 #endif

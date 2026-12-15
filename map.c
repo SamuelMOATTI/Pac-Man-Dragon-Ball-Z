@@ -199,13 +199,19 @@ void reinitialiserPastilles(void)
     SDL_memset(mangee, 0, sizeof(mangee));
 }
 
-void mangerPastille(const SDL_Rect *joueur)
+/* Renvoie 1 si le joueur vient de manger une pastille */
+int mangerPastille(const SDL_Rect *joueur)
 {
     /* Case sous le centre du joueur */
     int colonne = (joueur->x + joueur->w / 2 - DECAL_X) / TUILE;
     int ligne   = (joueur->y + joueur->h / 2 - DECAL_Y) / TUILE;
 
+    if (estMur(colonne, ligne) || estVide(colonne, ligne) ||
+        aUneBall(colonne, ligne) || mangee[ligne][colonne])
+        return 0;
+
     mangee[ligne][colonne] = 1;
+    return 1;
 }
 
 void dessinerMap(SDL_Renderer *rendu)
