@@ -1,5 +1,3 @@
-#define SDL_MAIN_HANDLED
-
 #include <SDL.h>
 #include <SDL_image.h>
 #include <SDL_ttf.h>
@@ -14,7 +12,7 @@
 #define HEIGHT 940
 
 #define MENU_W 1640
-#define MENU_HEIGHT 940
+#define MENU_H 940
 
 #define SPEED 5
 
@@ -26,9 +24,9 @@ static void changer_taille(SDL_Window* window, int w, int h)
     SDL_SetWindowSize(window, w, h);
 
     SDL_SetWindowPosition(
-        window,
-        SDL_WINDOWPOS_CENTERED,
-        SDL_WINDOWPOS_CENTERED
+            window,
+            SDL_WINDOWPOS_CENTERED,
+            SDL_WINDOWPOS_CENTERED
     );
 }
 
@@ -206,12 +204,12 @@ int main(int argc, char* argv[])
     }
 
     SDL_Window* window = SDL_CreateWindow(
-        "Pac-Man Dragon Ball Z",
-        SDL_WINDOWPOS_CENTERED,
-        SDL_WINDOWPOS_CENTERED,
-        MENU_W,
-        MENU_HEIGHT,
-        SDL_WINDOW_SHOWN
+            "Pac-Man Dragon Ball Z",
+            SDL_WINDOWPOS_CENTERED,
+            SDL_WINDOWPOS_CENTERED,
+            MENU_W,
+            MENU_H,
+            SDL_WINDOW_SHOWN
     );
 
     if (window == NULL)
@@ -224,9 +222,9 @@ int main(int argc, char* argv[])
     }
 
     SDL_Renderer* renderer = SDL_CreateRenderer(
-        window,
-        -1,
-        SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC
+            window,
+            -1,
+            SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC
     );
 
     if (renderer == NULL)
@@ -250,7 +248,7 @@ int main(int argc, char* argv[])
 
     while (running)
     {
-        changer_taille(window, MENU_W, MENU_HEIGHT);
+        changer_taille(window, MENU_W, MENU_H);
 
         Action choix = menu_lancer(renderer);
 
