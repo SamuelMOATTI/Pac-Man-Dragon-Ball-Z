@@ -100,10 +100,12 @@ static SDL_Texture *texBalls = NULL;
 
 SDL_Texture *chargerImage(SDL_Renderer *rendu, const char *nom)
 {
-    /* On cherche a cote de l'executable, puis dans les dossiers parents
-       (cas d'un IDE qui met l'executable dans build/ ou cmake-build-debug/),
-       puis dans le dossier courant. */
-    const char *montees[] = { "", "../", "../../", "../../../" };
+    /* Les images sont dans le dossier assets/. On le cherche a cote de
+       l'executable, puis dans les dossiers parents (IDE qui met l'executable
+       dans build/ ou cmake-build-debug/), puis dans le dossier courant.
+       Le nom sans dossier est aussi essaye en dernier recours. */
+    const char *montees[]  = { "", "../", "../../", "../../../" };
+    const char *dossiers[] = { "assets/", "" };
     char *base = SDL_GetBasePath();
     SDL_Texture *tex = NULL;
     char chemin[1024];
@@ -113,13 +115,16 @@ SDL_Texture *chargerImage(SDL_Renderer *rendu, const char *nom)
             continue;
 
         for (int i = 0; i < 4 && !tex; i++) {
-            SDL_snprintf(chemin, sizeof(chemin), "%s%s%s",
-                         pass == 0 ? base : "", montees[i], nom);
+            for (int d = 0; d < 2 && !tex; d++) {
+                SDL_snprintf(chemin, sizeof(chemin), "%s%s%s%s",
+                             pass == 0 ? base : "", montees[i],
+                             dossiers[d], nom);
 
-            SDL_RWops *f = SDL_RWFromFile(chemin, "rb");   /* existe ? */
-            if (f) {
-                SDL_RWclose(f);
-                tex = IMG_LoadTexture(rendu, chemin);
+                SDL_RWops *f = SDL_RWFromFile(chemin, "rb");   /* existe ? */
+                if (f) {
+                    SDL_RWclose(f);
+                    tex = IMG_LoadTexture(rendu, chemin);
+                }
             }
         }
     }
