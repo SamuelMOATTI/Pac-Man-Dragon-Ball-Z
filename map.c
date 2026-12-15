@@ -103,18 +103,12 @@ static int estVide(int x, int y)
     return 0;
 }
 
-/* ---------- Dragon Balls ---------- */
-
-/* Positions des 4 boules : les 4 coins (colonne, ligne) */
-static const int ballX[4] = { 1, 17,  1, 17 };
-static const int ballY[4] = { 1,  1, 17, 17 };
-static int ballPresente[4] = { 1, 1, 1, 1 };
-static SDL_Texture *texBalls = NULL;
+/* ---------- Chargement des fichiers (dossier assets) ---------- */
 
 /* Cherche assets/<nom> a cote de l'executable, puis dans les dossiers
    parents (IDE qui met l'executable dans build/ ou cmake-build-debug/),
    puis dans le dossier courant. Le nom sans dossier est essaye en dernier. */
-static int trouverChemin(const char *nom, char *chemin, size_t taille)
+int trouverChemin(const char *nom, char *chemin, size_t taille)
 {
     const char *montees[]  = { "", "../", "../../", "../../../" };
     const char *dossiers[] = { "assets/", "" };
@@ -172,6 +166,14 @@ SDL_Surface *chargerSurface(const char *nom)
     return surf;
 }
 
+/* ---------- Dragon Balls ---------- */
+
+/* Positions des 4 boules : les 4 coins (colonne, ligne) */
+static const int ballX[4] = { 1, 17,  1, 17 };
+static const int ballY[4] = { 1,  1, 17, 17 };
+static int ballPresente[4] = { 1, 1, 1, 1 };
+static SDL_Texture *texBalls = NULL;
+
 void chargerDragonBalls(SDL_Renderer *rendu)
 {
     texBalls = chargerImage(rendu, "dragonballs.png");
@@ -221,13 +223,19 @@ void reinitialiserPastilles(void)
     SDL_memset(mangee, 0, sizeof(mangee));
 }
 
-void mangerPastille(const SDL_Rect *joueur)
+/* Renvoie 1 si le joueur vient de manger une pastille */
+int mangerPastille(const SDL_Rect *joueur)
 {
     /* Case sous le centre du joueur */
     int colonne = (joueur->x + joueur->w / 2 - DECAL_X) / TUILE;
     int ligne   = (joueur->y + joueur->h / 2 - DECAL_Y) / TUILE;
 
+    if (estMur(colonne, ligne) || estVide(colonne, ligne) ||
+        aUneBall(colonne, ligne) || mangee[ligne][colonne])
+        return 0;
+
     mangee[ligne][colonne] = 1;
+    return 1;
 }
 
 void dessinerMap(SDL_Renderer *rendu)

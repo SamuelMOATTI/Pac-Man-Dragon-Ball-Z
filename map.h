@@ -32,7 +32,11 @@ int estMaisonFantomes(int colonne, int ligne);
 int estMurPourJoueur(int colonne, int ligne);
 void dessinerMap(SDL_Renderer *rendu);
 
-/* Charge une image situee a cote de l'executable (ou du dossier courant) */
+/* Cherche assets/<nom> a cote de l'executable, dans les dossiers parents,
+   puis dans le dossier courant. Renvoie 1 si le fichier existe. */
+int trouverChemin(const char *nom, char *chemin, size_t taille);
+
+/* Charge une image du dossier assets (texture ou surface) */
 SDL_Texture *chargerImage(SDL_Renderer *rendu, const char *nom);
 SDL_Surface *chargerSurface(const char *nom);
 
@@ -44,6 +48,6 @@ int mangerDragonBall(const SDL_Rect *joueur);
 
 /* Pac-gums classiques */
 void reinitialiserPastilles(void);
-void mangerPastille(const SDL_Rect *joueur);
+int mangerPastille(const SDL_Rect *joueur);
 
 #endif
